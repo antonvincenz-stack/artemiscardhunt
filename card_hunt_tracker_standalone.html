@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Card Hunt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink: #1B2130;
+    --ink-deep: #12161F;
+    --ink-raised: #232B3D;
+    --parchment: #EDE6D6;
+    --parchment-dim: #DCD2B6;
+    --gold: #C9A227;
+    --gold-bright: #E4C55E;
+    --teal: #3E7C7C;
+    --teal-bright: #57A3A3;
+    --rust: #C1502E;
+    --rust-bright: #DE6B45;
+    --text-light: #F4F0E6;
+    --text-muted: #9AA0AE;
+    --text-faint: #6B7180;
+    --line: rgba(244,240,230,0.12);
+
+    --font-display: "Fraunces", serif;
+    --font-body: "Inter", sans-serif;
+    --font-mono: "JetBrains Mono", monospace;
+  }
+
+  *{ box-sizing: border-box; }
+  html,body{ margin:0; padding:0; }
+
+  body{
+    background:
+      radial-gradient(ellipse at top left, rgba(62,124,124,0.08), transparent 55%),
+      radial-gradient(ellipse at bottom right, rgba(201,162,39,0.06), transparent 55%),
+      var(--ink);
+    color: var(--text-light);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    padding: 32px 24px 80px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+  }
+
+  a, button{ font-family: inherit; }
+
+  /* ---------- Header ---------- */
+  .wrap{ max-width: 1180px; margin: 0 auto; }
+
+  header.top{
+    display:flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 20px;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 22px;
+    margin-bottom: 28px;
+  }
+
+  .title-block .eyebrow{
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+
+  .title-block h1{
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(32px, 5vw, 48px);
+    margin: 0;
+    line-height: 1;
+    letter-spacing: -0.01em;
+  }
+
+  .title-block p{
+    margin: 8px 0 0;
+    color: var(--text-muted);
+    font-size: 14px;
+    max-width: 46ch;
+  }
+
+  .stats{
+    display: flex;
+    gap: 28px;
+  }
+  .stat{ text-align: right; }
+  .stat .num{
+    font-family: var(--font-mono);
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1;
+  }
+  .stat .num.gold{ color: var(--gold-bright); }
+  .stat .num.teal{ color: var(--teal-bright); }
+  .stat .num.rust{ color: var(--rust-bright); }
+  .stat .label{
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-faint);
+    margin-top: 4px;
+  }
+
+  /* ---------- Controls ---------- */
+  .controls{
+    display:flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 26px;
+  }
+
+  .tabs{
+    display: flex;
+    gap: 6px;
+    background: var(--ink-raised);
+    padding: 4px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+  }
+  .tab{
+    appearance:none;
+    border:none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 14px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  .tab:hover{ color: var(--text-light); }
+  .tab.active{ background: var(--gold); color: var(--ink-deep); }
+  .tab:focus-visible{ outline: 2px solid var(--gold-bright); outline-offset: 2px; }
+
+  .right-controls{ display:flex; gap: 10px; align-items:center; }
+
+  .search{
+    background: var(--ink-raised);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 9px 14px;
+    color: var(--text-light);
+    font-size: 13px;
+    width: 200px;
+  }
+  .search::placeholder{ color: var(--text-faint); }
+  .search:focus-visible{ outline: 2px solid var(--gold-bright); outline-offset: 1px; }
+
+  .btn-add{
+    appearance:none;
+    border: 1px solid var(--gold);
+    background: var(--gold);
+    color: var(--ink-deep);
+    font-weight: 700;
+    font-size: 13px;
+    padding: 10px 18px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: transform 0.12s, background 0.15s;
+  }
+  .btn-add:hover{ background: var(--gold-bright); transform: translateY(-1px); }
+  .btn-add:focus-visible{ outline: 2px solid var(--gold-bright); outline-offset: 3px; }
+
+  /* ---------- Grid ---------- */
+  .grid{
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 22px;
+  }
+
+  .pocket{
+    position: relative;
+    background: var(--ink-raised);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 10px;
+    display:flex;
+    flex-direction: column;
+    transition: border-color 0.15s;
+  }
+  .pocket:hover{ border-color: rgba(201,162,39,0.35); }
+
+  .sleeve{
+    position: relative;
+    aspect-ratio: 5/7;
+    border-radius: 9px;
+    overflow: hidden;
+    background:
+      repeating-linear-gradient(135deg, rgba(244,240,230,0.05) 0 2px, transparent 2px 10px),
+      linear-gradient(160deg, #2C3448, #191F2C);
+    border: 1px dashed rgba(244,240,230,0.18);
+  }
+  .sleeve img{
+    width: 100%; height: 100%; object-fit: cover; display:block;
+  }
+  .sleeve.empty-img{
+    display:flex; align-items:center; justify-content:center;
+    color: var(--text-faint);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-align:center;
+    padding: 10px;
+  }
+  .pocket.found .sleeve{ filter: saturate(0.85); }
+
+  .stamp{
+    position:absolute;
+    top: 14px; left: -34px;
+    width: 150px;
+    transform: rotate(-38deg);
+    background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+    color: var(--ink-deep);
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-align:center;
+    padding: 4px 0;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.35);
+    pointer-events:none;
+  }
+
+  .meta{ padding: 10px 4px 2px; flex: 1; }
+  .meta .name{
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 15px;
+    line-height: 1.25;
+    margin: 0 0 3px;
+  }
+  .meta .set{
+    font-size: 11px;
+    color: var(--text-muted);
+    margin: 0 0 6px;
+  }
+  .meta .price{
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--teal-bright);
+  }
+  .meta .notes{
+    font-size: 11.5px;
+    color: var(--text-faint);
+    margin-top: 6px;
+    line-height: 1.4;
+  }
+
+  .pocket-actions{
+    display:flex;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .btn-toggle{
+    flex:1;
+    appearance:none;
+    border: 1px solid var(--rust);
+    background: transparent;
+    color: var(--rust-bright);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 8px 6px;
+    border-radius: 8px;
+    cursor:pointer;
+    letter-spacing: 0.02em;
+    transition: background 0.15s, color 0.15s;
+  }
+  .pocket.found .btn-toggle{
+    border-color: var(--teal);
+    color: var(--teal-bright);
+  }
+  .btn-toggle:hover{ background: rgba(255,255,255,0.05); }
+  .btn-toggle:focus-visible{ outline: 2px solid var(--gold-bright); outline-offset: 2px; }
+
+  .btn-del{
+    appearance:none;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--text-faint);
+    width: 34px;
+    border-radius: 8px;
+    cursor:pointer;
+    font-size: 14px;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .btn-del:hover{ color: var(--rust-bright); border-color: var(--rust); }
+  .btn-del:focus-visible{ outline: 2px solid var(--gold-bright); outline-offset: 2px; }
+
+  .confirm-row{
+    display:flex; gap:6px; margin-top:10px;
+    font-size: 11.5px;
+  }
+  .confirm-row span{ align-self:center; color: var(--text-muted); flex:1; }
+  .confirm-row button{
+    appearance:none; border-radius: 7px; padding: 7px 10px; cursor:pointer; font-weight:700; font-size:11px; border:1px solid var(--line);
+  }
+  .confirm-yes{ background: var(--rust); border-color: var(--rust) !important; color: var(--text-light); }
+  .confirm-no{ background: transparent; color: var(--text-muted); }
+
+  /* ---------- Empty state ---------- */
+  .empty-state{
+    text-align:center;
+    padding: 90px 20px;
+    color: var(--text-muted);
+    border: 1px dashed var(--line);
+    border-radius: 16px;
+  }
+  .empty-state .glyph{
+    font-family: var(--font-display);
+    font-size: 40px;
+    color: var(--gold);
+    margin-bottom: 14px;
+  }
+  .empty-state h3{
+    font-family: var(--font-display);
+    font-weight: 600;
+    color: var(--text-light);
+    margin: 0 0 8px;
+    font-size: 20px;
+  }
+  .empty-state p{ margin: 0 auto 18px; max-width: 40ch; font-size: 13.5px; }
+
+  /* ---------- Modal ---------- */
+  .modal-backdrop{
+    position: fixed; inset:0;
+    background: rgba(10,12,18,0.65);
+    display:flex; align-items:center; justify-content:center;
+    padding: 20px;
+    z-index: 50;
+  }
+  .modal{
+    background: var(--ink-raised);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 26px;
+    width: 100%;
+    max-width: 420px;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  .modal h2{
+    font-family: var(--font-display);
+    font-size: 22px;
+    margin: 0 0 4px;
+  }
+  .modal .sub{ color: var(--text-muted); font-size: 12.5px; margin: 0 0 20px; }
+
+  .field{ margin-bottom: 14px; }
+  .field label{
+    display:block;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-faint);
+    margin-bottom: 6px;
+  }
+  .field input, .field textarea{
+    width: 100%;
+    background: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 10px 12px;
+    color: var(--text-light);
+    font-size: 13.5px;
+    font-family: var(--font-body);
+  }
+  .field textarea{ resize: vertical; min-height: 60px; }
+  .field input:focus-visible, .field textarea:focus-visible{
+    outline: 2px solid var(--gold-bright); outline-offset: 1px;
+  }
+
+  .modal-actions{
+    display:flex; justify-content: flex-end; gap: 10px; margin-top: 20px;
+  }
+  .btn-cancel{
+    appearance:none; background: transparent; border: 1px solid var(--line);
+    color: var(--text-muted); padding: 10px 16px; border-radius: 9px; cursor:pointer; font-size: 13px; font-weight:600;
+  }
+  .btn-submit{
+    appearance:none; background: var(--gold); border: 1px solid var(--gold);
+    color: var(--ink-deep); padding: 10px 18px; border-radius: 9px; cursor:pointer; font-size: 13px; font-weight:700;
+  }
+  .btn-submit:hover{ background: var(--gold-bright); }
+
+  .loading-msg{
+    text-align:center; padding: 60px; color: var(--text-faint); font-family: var(--font-mono); font-size: 13px;
+  }
+
+  @media (max-width: 520px){
+    body{ padding: 22px 14px 60px; }
+    header.top{ flex-direction: column; align-items: flex-start; }
+    .stats{ gap: 18px; }
+    .controls{ flex-direction: column; align-items: stretch; }
+    .right-controls{ justify-content: space-between; }
+    .search{ width: auto; flex:1; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="title-block">
+      <div class="eyebrow">Want List &middot; Not Yet Owned</div>
+      <h1>Card Hunt</h1>
+      <p>The cards you're chasing, laid out like a binder page. Check one off the moment it's finally in hand.</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num" id="statTotal">0</div><div class="label">Hunted</div></div>
+      <div class="stat"><div class="num rust" id="statRemaining">0</div><div class="label">Still hunting</div></div>
+      <div class="stat"><div class="num teal" id="statFound">0</div><div class="label">Found</div></div>
+    </div>
+  </header>
+
+  <div class="controls">
+    <div class="tabs" role="tablist" aria-label="Filter cards">
+      <button class="tab active" data-filter="all" role="tab" aria-selected="true">All</button>
+      <button class="tab" data-filter="hunting" role="tab" aria-selected="false">Still hunting</button>
+      <button class="tab" data-filter="found" role="tab" aria-selected="false">Found</button>
+    </div>
+    <div class="right-controls">
+      <input type="text" class="search" id="searchInput" placeholder="Search cards…" />
+      <button class="btn-cancel" id="exportBtn" title="Download your list as a backup file">Export</button>
+      <button class="btn-cancel" id="importBtn" title="Restore from a backup file">Import</button>
+      <input type="file" id="importFile" accept="application/json" style="display:none;" />
+      <button class="btn-add" id="openAddBtn">+ Add card</button>
+    </div>
+  </div>
+
+  <div id="gridArea">
+    <div class="loading-msg">Loading your hunt list…</div>
+  </div>
+
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop" style="display:none;">
+  <div class="modal">
+    <h2>Add a card</h2>
+    <p class="sub">Give it a name and a picture. Everything else is optional.</p>
+    <form id="cardForm">
+      <div class="field">
+        <label for="fName">Card name</label>
+        <input type="text" id="fName" required placeholder="e.g. Charizard VMAX" />
+      </div>
+      <div class="field">
+        <label for="fSet">Set / series</label>
+        <input type="text" id="fSet" placeholder="e.g. Champion's Path, 074/073" />
+      </div>
+      <div class="field">
+        <label for="fImg">Image URL</label>
+        <input type="text" id="fImg" placeholder="https://…" />
+      </div>
+      <div class="field">
+        <label for="fPrice">Target price</label>
+        <input type="text" id="fPrice" placeholder="e.g. ₱2,500" />
+      </div>
+      <div class="field">
+        <label for="fNotes">Notes</label>
+        <textarea id="fNotes" placeholder="Grade, seller, condition to look for…"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" id="cancelBtn">Cancel</button>
+        <button type="submit" class="btn-submit">Add to hunt list</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+(function(){
+  const STORAGE_KEY = 'wishlist-cards';
+  let cards = [];
+  let currentFilter = 'all';
+  let searchTerm = '';
+  let confirmingDeleteId = null;
+
+  const gridArea = document.getElementById('gridArea');
+  const statTotal = document.getElementById('statTotal');
+  const statRemaining = document.getElementById('statRemaining');
+  const statFound = document.getElementById('statFound');
+  const modalBackdrop = document.getElementById('modalBackdrop');
+  const cardForm = document.getElementById('cardForm');
+
+  function uid(){
+    return 'c_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,8);
+  }
+
+  async function loadCards(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      cards = raw ? JSON.parse(raw) : [];
+    }catch(e){
+      cards = [];
+    }
+    render();
+  }
+
+  async function saveCards(){
+    try{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cards));
+    }catch(e){
+      console.error('Could not save hunt list', e);
+    }
+  }
+
+  function escapeHtml(str){
+    const d = document.createElement('div');
+    d.textContent = str || '';
+    return d.innerHTML;
+  }
+
+  function render(){
+    statTotal.textContent = cards.length;
+    statFound.textContent = cards.filter(c => c.found).length;
+    statRemaining.textContent = cards.filter(c => !c.found).length;
+
+    let visible = cards.filter(c => {
+      if(currentFilter === 'hunting' && c.found) return false;
+      if(currentFilter === 'found' && !c.found) return false;
+      if(searchTerm){
+        const hay = (c.name + ' ' + c.set).toLowerCase();
+        if(!hay.includes(searchTerm.toLowerCase())) return false;
+      }
+      return true;
+    });
+
+    if(cards.length === 0){
+      gridArea.innerHTML = `
+        <div class="empty-state">
+          <div class="glyph">&#9670;</div>
+          <h3>Your hunt list is empty</h3>
+          <p>Add the first card you're chasing — a name and picture is all it takes.</p>
+        </div>`;
+      return;
+    }
+
+    if(visible.length === 0){
+      gridArea.innerHTML = `
+        <div class="empty-state">
+          <div class="glyph">&#9670;</div>
+          <h3>No cards match</h3>
+          <p>Try a different filter or search term.</p>
+        </div>`;
+      return;
+    }
+
+    gridArea.innerHTML = `<div class="grid">${visible.map(cardHtml).join('')}</div>`;
+    attachHandlers();
+  }
+
+  function cardHtml(c){
+    const imgBlock = c.image
+      ? `<img src="${escapeHtml(c.image)}" alt="${escapeHtml(c.name)}" loading="lazy" onerror="this.parentElement.classList.add('empty-img'); this.remove();" />`
+      : `<div class="sleeve empty-img">No image yet</div>`;
+
+    const isConfirming = confirmingDeleteId === c.id;
+
+    return `
+      <div class="pocket ${c.found ? 'found' : ''}" data-id="${c.id}">
+        <div class="sleeve">
+          ${c.found ? '<div class="stamp">FOUND</div>' : ''}
+          ${imgBlock}
+        </div>
+        <div class="meta">
+          <p class="name">${escapeHtml(c.name)}</p>
+          ${c.set ? `<p class="set">${escapeHtml(c.set)}</p>` : ''}
+          ${c.price ? `<p class="price">${escapeHtml(c.price)}</p>` : ''}
+          ${c.notes ? `<p class="notes">${escapeHtml(c.notes)}</p>` : ''}
+        </div>
+        ${isConfirming ? `
+          <div class="confirm-row">
+            <span>Remove this card?</span>
+            <button class="confirm-yes" data-action="del-yes" data-id="${c.id}">Yes</button>
+            <button class="confirm-no" data-action="del-no" data-id="${c.id}">No</button>
+          </div>
+        ` : `
+          <div class="pocket-actions">
+            <button class="btn-toggle" data-action="toggle" data-id="${c.id}">
+              ${c.found ? 'Still hunting' : 'Mark found'}
+            </button>
+            <button class="btn-del" data-action="del" data-id="${c.id}" aria-label="Remove card" title="Remove card">&times;</button>
+          </div>
+        `}
+      </div>`;
+  }
+
+  function attachHandlers(){
+    gridArea.querySelectorAll('[data-action]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const id = btn.getAttribute('data-id');
+        const action = btn.getAttribute('data-action');
+        if(action === 'toggle'){
+          const c = cards.find(x => x.id === id);
+          if(c){ c.found = !c.found; await saveCards(); render(); }
+        } else if(action === 'del'){
+          confirmingDeleteId = id;
+          render();
+        } else if(action === 'del-no'){
+          confirmingDeleteId = null;
+          render();
+        } else if(action === 'del-yes'){
+          cards = cards.filter(x => x.id !== id);
+          confirmingDeleteId = null;
+          await saveCards();
+          render();
+        }
+      });
+    });
+  }
+
+  // Tabs
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => { t.classList.remove('active'); t.setAttribute('aria-selected','false'); });
+      tab.classList.add('active');
+      tab.setAttribute('aria-selected','true');
+      currentFilter = tab.getAttribute('data-filter');
+      render();
+    });
+  });
+
+  // Search
+  document.getElementById('searchInput').addEventListener('input', (e) => {
+    searchTerm = e.target.value;
+    render();
+  });
+
+  // Modal open/close
+  document.getElementById('openAddBtn').addEventListener('click', () => {
+    modalBackdrop.style.display = 'flex';
+    document.getElementById('fName').focus();
+  });
+  document.getElementById('cancelBtn').addEventListener('click', closeModal);
+  modalBackdrop.addEventListener('click', (e) => {
+    if(e.target === modalBackdrop) closeModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if(e.key === 'Escape' && modalBackdrop.style.display === 'flex') closeModal();
+  });
+
+  function closeModal(){
+    modalBackdrop.style.display = 'none';
+    cardForm.reset();
+  }
+
+  cardForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = document.getElementById('fName').value.trim();
+    if(!name) return;
+    const newCard = {
+      id: uid(),
+      name,
+      set: document.getElementById('fSet').value.trim(),
+      image: document.getElementById('fImg').value.trim(),
+      price: document.getElementById('fPrice').value.trim(),
+      notes: document.getElementById('fNotes').value.trim(),
+      found: false,
+      addedAt: Date.now()
+    };
+    cards.unshift(newCard);
+    await saveCards();
+    closeModal();
+    render();
+  });
+
+  // Export / Import (backup, since localStorage can be cleared)
+  document.getElementById('exportBtn').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(cards, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const stamp = new Date().toISOString().slice(0,10);
+    a.href = url;
+    a.download = `card-hunt-backup-${stamp}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  });
+
+  const importFileInput = document.getElementById('importFile');
+  document.getElementById('importBtn').addEventListener('click', () => {
+    importFileInput.click();
+  });
+  importFileInput.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = async (evt) => {
+      try{
+        const incoming = JSON.parse(evt.target.result);
+        if(!Array.isArray(incoming)) throw new Error('not an array');
+        const existingIds = new Set(cards.map(c => c.id));
+        const merged = cards.concat(incoming.filter(c => c && c.id && !existingIds.has(c.id)));
+        cards = merged;
+        await saveCards();
+        render();
+      }catch(err){
+        alert('That file doesn\'t look like a Card Hunt backup — import skipped.');
+      }
+      importFileInput.value = '';
+    };
+    reader.readAsText(file);
+  });
+
+  loadCards();
+})();
+</script>
+</body>
+</html>
